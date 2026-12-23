@@ -8,7 +8,12 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
+import { AuthSessionProvider } from "@lovable.dev/lovable-auth-js";
 import { useEffect, type ReactNode } from "react";
+
+import { Toaster } from "@/components/ui/sonner";
+import { loadSession } from "@/integrations/auth/session";
+import { lovable } from "@/integrations/lovable-client";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -74,6 +79,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  headers: () => ({ "Cache-Control": "private, no-store" }),
+  beforeLoad: async () => ({ session: await loadSession() }),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -125,12 +132,15 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+  const { queryClient, session } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthSessionProvider client={lovable.auth} session={session}>
+        <Outlet />
+        <Toaster position="top-center" dir="rtl" />
+      </AuthSessionProvider>
     </QueryClientProvider>
   );
 }

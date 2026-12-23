@@ -5,10 +5,11 @@ import { isLessonUnlocked } from "@/lib/levels";
 
 interface Props {
   progress: Record<string, number>;
+  overrides: Record<string, string>;
   onOpen: (lessonTitle: string) => void;
 }
 
-export function LessonList({ progress, onOpen }: Props) {
+export function LessonList({ progress, overrides, onOpen }: Props) {
   const unit = content.units[0];
   if (!unit) return null;
   const ids = unit.lessons.map((l) => l.id);
@@ -20,7 +21,7 @@ export function LessonList({ progress, onOpen }: Props) {
       </h2>
       <ol className="space-y-3">
         {unit.lessons.map((lesson, i) => {
-          const open = isLessonUnlocked(ids, lesson.id, progress);
+          const open = isLessonUnlocked(ids, lesson.id, progress, settings.passPercent, overrides);
           const percent = progress[lesson.id] ?? 0;
           return (
             <li
@@ -58,7 +59,9 @@ export function LessonList({ progress, onOpen }: Props) {
                     </div>
                   ) : (
                     <p className="mt-1 text-sm text-muted-foreground">
-                      مقفول — بيتفتح لما توصل {settings.passPercent}% في الدرس اللي قبله
+                      {overrides[lesson.id] === "locked"
+                        ? "مقفول — معلمك قافل الدرس ده دلوقتي"
+                        : `مقفول — بيتفتح لما توصل ${settings.passPercent}% في الدرس اللي قبله`}
                     </p>
                   )}
                 </div>

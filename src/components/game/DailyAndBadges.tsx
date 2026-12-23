@@ -68,6 +68,18 @@ export function DailyAndBadges({ dailyDone, hints, earnedBadges, onDaily }: Prop
               </li>
             );
           })}
+          {/* Special badges a teacher gave by name */}
+          {earnedBadges
+            .filter((name) => !badges.some((b) => b.id === name))
+            .map((name) => (
+              <li
+                key={name}
+                className="flex items-center gap-1.5 rounded-full border border-warm/60 bg-warm/15 px-3 py-1.5 text-sm font-bold"
+              >
+                <Award className="h-4 w-4 text-warm" aria-hidden />
+                {name}
+              </li>
+            ))}
         </ul>
       </section>
     </div>

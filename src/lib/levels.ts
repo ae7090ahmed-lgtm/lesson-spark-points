@@ -26,13 +26,20 @@ export function getLevelInfo(points: number, levels: Level[] = settings.levels):
   return { index, current, next, percent, pointsToNext: next.minPoints - points };
 }
 
-/** A lesson is open when it is the first, or the previous one reached the pass percent. */
+/**
+ * A lesson is open when it is the first, or the previous one reached the pass percent.
+ * A teacher override for the class ("open" / "locked") wins over that rule.
+ */
 export function isLessonUnlocked(
   lessonIds: string[],
   lessonId: string,
   progress: Record<string, number>,
   passPercent: number = settings.passPercent,
+  overrides: Record<string, string> = {},
 ): boolean {
+  const override = overrides[lessonId];
+  if (override === "open") return true;
+  if (override === "locked") return false;
   const i = lessonIds.indexOf(lessonId);
   if (i <= 0) return i === 0;
   const prev = lessonIds[i - 1];

@@ -1,8 +1,16 @@
+import { LogOut } from "lucide-react";
 import settings from "@/data/settings.json";
 import { getLevelInfo } from "@/lib/levels";
 import { cn } from "@/lib/utils";
 
-export function LevelCard({ points, nickname }: { points: number; nickname: string }) {
+interface Props {
+  points: number;
+  nickname: string;
+  className: string;
+  onLogout: () => void;
+}
+
+export function LevelCard({ points, nickname, className, onLogout }: Props) {
   const info = getLevelInfo(points);
   const topDown = [...settings.levels].reverse();
 
@@ -13,7 +21,19 @@ export function LevelCard({ points, nickname }: { points: number; nickname: stri
       style={{ "--tone": `var(--layer-${info.current.id})` } as React.CSSProperties}
     >
       <div className="p-5">
-        <p className="text-sm text-muted-foreground">{nickname}</p>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+          <p className="truncate text-sm text-muted-foreground">
+            {nickname} · {className}
+          </p>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-border px-3 text-sm font-bold hover:bg-accent"
+          >
+            <LogOut className="h-4 w-4" aria-hidden />
+            خروج
+          </button>
+        </div>
         <h2 id="level-title" className="text-2xl font-black">
           {info.current.title}
         </h2>

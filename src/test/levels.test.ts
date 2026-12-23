@@ -33,4 +33,9 @@ describe("lesson unlocking", () => {
     expect(isLessonUnlocked(ids, "l2", { l1: 70 }, 70)).toBe(true);
     expect(isLessonUnlocked(ids, "l3", { l1: 100 }, 70)).toBe(false);
   });
+  it("lets the teacher open or lock a lesson for the class", () => {
+    expect(isLessonUnlocked(ids, "l3", {}, 70, { l3: "open" })).toBe(true);
+    expect(isLessonUnlocked(ids, "l1", {}, 70, { l1: "locked" })).toBe(false);
+    expect(isLessonUnlocked(ids, "l2", { l1: 100 }, 70, { l2: "locked" })).toBe(false);
+  });
 });
