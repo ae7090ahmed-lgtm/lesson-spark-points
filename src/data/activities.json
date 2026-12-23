@@ -1,0 +1,9 @@
+[
+  { "id": "wheel", "title": "عجلة الحظ", "description": "لفة كل يوم بعد ما تخلص درس، وكل الخانات مكافآت.", "icon": "wheel", "tone": "warm" },
+  { "id": "treasure", "title": "كنز المعلومات", "description": "صندوق كنز بيتفتح بعد كل 3 إجابات صح، وجواه معلومة ونقاط.", "icon": "treasure", "tone": "points" },
+  { "id": "puzzle", "title": "حل البازل", "description": "رتّب الطبقات ووصّل كل حاجة بخاصيتها.", "icon": "puzzle", "tone": "primary" },
+  { "id": "lab", "title": "المعمل الغامض", "description": "خمّن الأول، جرّب، وشوف النتيجة وافهم السبب.", "icon": "lab", "tone": "success" },
+  { "id": "contest", "title": "المسابقات", "description": "أسئلة بعداد وقت ومسابقة أسبوعية بمكافأة مميزة.", "icon": "contest", "tone": "primary" },
+  { "id": "review", "title": "مراجعة ذكية", "description": "الأسئلة اللي غلطت فيها بترجعلك علشان تثبت المعلومة.", "icon": "review", "tone": "warm" },
+  { "id": "shop", "title": "المتجر", "description": "اصرف نقاطك على إطارات وألقاب وأشكال لغيمة.", "icon": "shop", "tone": "points" }
+]

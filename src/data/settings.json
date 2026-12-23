@@ -1,0 +1,20 @@
+{
+  "appName": "رحلة الغلاف",
+  "passPercent": 70,
+  "points": {
+    "correctFirstTry": 10,
+    "correctSecondTry": 5,
+    "speedBonus": 3,
+    "streakOf3Bonus": 5,
+    "lessonComplete": 50,
+    "dailyChallenge": 30
+  },
+  "dailyLimits": { "wheel": 1, "puzzle": 3, "lab": 3 },
+  "levels": [
+    { "id": "tropo", "name": "تروبوسفير", "title": "مستكشف الطقس", "minPoints": 0 },
+    { "id": "strato", "name": "ستراتوسفير", "title": "طيار الستراتوسفير", "minPoints": 200 },
+    { "id": "meso", "name": "ميزوسفير", "title": "صائد الشهب", "minPoints": 500 },
+    { "id": "thermo", "name": "ثيرموسفير", "title": "نجم الشفق", "minPoints": 1000 },
+    { "id": "exo", "name": "إكسوسفير", "title": "رائد الفضاء", "minPoints": 2000 }
+  ]
+}

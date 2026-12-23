@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All editable content lives in JSON under `src/data/` (content, settings, activities, badges, later shop); components never hard-code lessons, questions, prices or point values — so the owner can edit without touching code.
+- UI is Arabic, `dir="rtl"`, dark-only theme; colors come from tokens in `src/styles.css` (each neon color has one fixed meaning — see tokens' comments).
+- Game UI components live in `src/components/game/`; pure game logic (levels, scoring) in `src/lib/` with tests in `src/test/`.
