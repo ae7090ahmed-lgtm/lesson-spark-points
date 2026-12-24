@@ -14,6 +14,7 @@ import { Route as JoinRouteImport } from './routes/join'
 import { Route as PlayRouteImport } from './routes/play'
 import { Route as TeacherRouteImport } from './routes/teacher'
 import { Route as TeacherIndexRouteImport } from './routes/teacher.index'
+import { Route as TeacherClassIdRouteImport } from './routes/teacher.$classId'
 import { Route as TeacherGuideRouteImport } from './routes/teacher.guide'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 
@@ -42,6 +43,11 @@ const TeacherIndexRoute = TeacherIndexRouteImport.update({
   path: '/',
   getParentRoute: () => TeacherRoute,
 } as any)
+const TeacherClassIdRoute = TeacherClassIdRouteImport.update({
+  id: '/$classId',
+  path: '/$classId',
+  getParentRoute: () => TeacherRoute,
+} as any)
 const TeacherGuideRoute = TeacherGuideRouteImport.update({
   id: '/guide',
   path: '/guide',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/join': typeof JoinRoute
   '/play': typeof PlayRoute
   '/teacher': typeof TeacherRouteWithChildren
+  '/teacher/$classId': typeof TeacherClassIdRoute
   '/teacher/guide': typeof TeacherGuideRoute
   '/teacher/': typeof TeacherIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/join': typeof JoinRoute
   '/play': typeof PlayRoute
+  '/teacher/$classId': typeof TeacherClassIdRoute
   '/teacher/guide': typeof TeacherGuideRoute
   '/teacher': typeof TeacherIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/join': typeof JoinRoute
   '/play': typeof PlayRoute
   '/teacher': typeof TeacherRouteWithChildren
+  '/teacher/$classId': typeof TeacherClassIdRoute
   '/teacher/guide': typeof TeacherGuideRoute
   '/teacher/': typeof TeacherIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -87,17 +96,26 @@ export interface FileRouteTypes {
     | '/join'
     | '/play'
     | '/teacher'
+    | '/teacher/$classId'
     | '/teacher/guide'
     | '/teacher/'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/join' | '/play' | '/teacher/guide' | '/teacher' | '/api/auth/$'
+  to:
+    | '/'
+    | '/join'
+    | '/play'
+    | '/teacher/$classId'
+    | '/teacher/guide'
+    | '/teacher'
+    | '/api/auth/$'
   id:
     | '__root__'
     | '/'
     | '/join'
     | '/play'
     | '/teacher'
+    | '/teacher/$classId'
     | '/teacher/guide'
     | '/teacher/'
     | '/api/auth/$'
@@ -148,6 +166,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeacherIndexRouteImport
       parentRoute: typeof TeacherRoute
     }
+    '/teacher/$classId': {
+      id: '/teacher/$classId'
+      path: '/$classId'
+      fullPath: '/teacher/$classId'
+      preLoaderRoute: typeof TeacherClassIdRouteImport
+      parentRoute: typeof TeacherRoute
+    }
     '/teacher/guide': {
       id: '/teacher/guide'
       path: '/guide'
@@ -166,11 +191,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface TeacherRouteChildren {
+  TeacherClassIdRoute: typeof TeacherClassIdRoute
   TeacherGuideRoute: typeof TeacherGuideRoute
   TeacherIndexRoute: typeof TeacherIndexRoute
 }
 
 const TeacherRouteChildren: TeacherRouteChildren = {
+  TeacherClassIdRoute: TeacherClassIdRoute,
   TeacherGuideRoute: TeacherGuideRoute,
   TeacherIndexRoute: TeacherIndexRoute,
 }
