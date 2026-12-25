@@ -8,6 +8,13 @@
       "when": 1797984633171,
       "tag": "0000_classes_students_awards",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798162415679,
+      "tag": "0001_student_sign_in_safety",
+      "breakpoints": true
     }
   ]
 }

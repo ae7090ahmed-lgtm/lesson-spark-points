@@ -61,3 +61,52 @@ export function formatSeen(iso: string | null): string {
   if (!iso) return "لسه ما دخلش";
   return new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 }
+
+/** Rows of the downloadable class report: one header row, then one row per student. */
+export function reportRows(
+  students: StudentRow[],
+  lessons: { id: string; title: string }[] = allLessons,
+): (string | number)[][] {
+  const header = [
+    "الاسم المستعار",
+    "النقاط",
+    "المستوى",
+    "الدروس المكتملة",
+    "نسبة النجاح",
+    ...lessons.map((l) => l.title),
+    "سلسلة الأيام",
+    "آخر دخول",
+  ];
+  const ids = lessons.map((l) => l.id);
+  return [
+    header,
+    ...students.map((s) => {
+      const st = studentStats(s, ids);
+      const progress = progressOf(s.lesson_progress);
+      return [
+        s.nickname,
+        s.points,
+        st.level,
+        `${st.completed}/${st.totalLessons}`,
+        st.passRate === null ? "" : `${st.passRate}%`,
+        ...ids.map((id) => (progress[id] === undefined ? "" : `${progress[id]}%`)),
+        s.streak_days,
+        formatSeen(s.last_seen_at),
+      ];
+    }),
+  ];
+}
+
+export type LessonRule = "auto" | "open" | "locked";
+
+/** The class's lesson settings after one change; "auto" removes the teacher's override. */
+export function withLessonRule(
+  overrides: Record<string, string>,
+  lessonId: string,
+  rule: LessonRule,
+): Record<string, string> {
+  const next = { ...overrides };
+  if (rule === "auto") delete next[lessonId];
+  else next[lessonId] = rule;
+  return next;
+}

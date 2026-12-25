@@ -42,6 +42,25 @@ export type Database = {
         }
         Relationships: []
       }
+      sign_in_attempts: {
+        Row: {
+          attempts: number
+          key: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       student_awards: {
         Row: {
           badge_name: string | null
@@ -99,19 +118,25 @@ export type Database = {
       }
       student_credentials: {
         Row: {
+          must_change: boolean
           pin_hash: string
           pin_salt: string
+          session_version: number
           student_id: string
         }
         ComputedFields: never
         Insert: {
+          must_change?: boolean
           pin_hash: string
           pin_salt: string
+          session_version?: number
           student_id: string
         }
         Update: {
+          must_change?: boolean
           pin_hash?: string
           pin_salt?: string
+          session_version?: number
           student_id?: string
         }
         Relationships: [
@@ -191,6 +216,11 @@ export type Database = {
         Returns: number
       }
       gen_class_code: { Args: Record<PropertyKey, never>; Returns: string }
+      return_sign_in_attempt: { Args: { _key: string }; Returns: undefined }
+      take_sign_in_attempt: {
+        Args: { _key: string; _limit: number; _window: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

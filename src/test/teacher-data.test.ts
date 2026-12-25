@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCsv, studentStats } from "@/lib/teacher-data";
+import { buildCsv, reportRows, studentStats, withLessonRule } from "@/lib/teacher-data";
 
 describe("class table numbers", () => {
   const ids = ["l1", "l2", "l3", "l4"];
@@ -19,5 +19,38 @@ describe("class report file", () => {
     const csv = buildCsv([["الاسم", "النقاط"], ['=HYPERLINK("x")', 10]]);
     expect(csv.startsWith("\uFEFF")).toBe(true);
     expect(csv).toContain(`"'=HYPERLINK(""x"")","10"`);
+  });
+});
+
+describe("class report rows", () => {
+  it("has one row per student with each lesson's result", () => {
+    const rows = reportRows(
+      [
+        {
+          id: "1",
+          nickname: "نجم",
+          points: 250,
+          streak_days: 3,
+          hints: 0,
+          lesson_progress: { l1: 80 },
+          badges: [],
+          last_seen_at: null,
+        },
+      ],
+      [
+        { id: "l1", title: "الأول" },
+        { id: "l2", title: "التاني" },
+      ],
+    );
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toEqual(["نجم", 250, "ستراتوسفير", "1/2", "80%", "80%", "", 3, "لسه ما دخلش"]);
+  });
+});
+
+describe("opening and locking lessons for a class", () => {
+  it("sets a rule for one lesson and removes it when back to automatic", () => {
+    const locked = withLessonRule({ l2: "open" }, "l3", "locked");
+    expect(locked).toEqual({ l2: "open", l3: "locked" });
+    expect(withLessonRule(locked, "l2", "auto")).toEqual({ l3: "locked" });
   });
 });

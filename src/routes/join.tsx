@@ -10,7 +10,7 @@ import { credentialsProblem } from "@/lib/account-rules";
 import { joinClass, signInStudent } from "@/lib/student.functions";
 
 const TITLE = "دخول الطالب — رحلة الغلاف";
-const DESCRIPTION = "ادخل بكود الفصل واسم مستعار ورمز سري وابدأ رحلتك في الغلاف الجوي.";
+const DESCRIPTION = "ادخل بكود الفصل واسم مستعار وكلمة سر وابدأ رحلتك في الغلاف الجوي.";
 
 export const Route = createFileRoute("/join")({
   validateSearch: (s: Record<string, unknown>): { code?: string } => {
@@ -40,11 +40,11 @@ function Join() {
   const [mode, setMode] = useState<Mode>("new");
   const [code, setCode] = useState((search.code ?? "").toUpperCase());
   const [nickname, setNickname] = useState("");
-  const [pin, setPin] = useState("");
+  const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
 
   const submit = useMutation({
-    mutationFn: () => (mode === "new" ? join : signIn)({ data: { code, nickname, pin } }),
+    mutationFn: () => (mode === "new" ? join : signIn)({ data: { code, nickname, password } }),
     onSuccess: (result) => {
       if (result.ok) void navigate({ to: "/play" });
       else setProblem(result.error);
@@ -54,7 +54,7 @@ function Join() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const found = credentialsProblem(code, nickname, pin);
+    const found = credentialsProblem(code, nickname, password, mode === "new");
     setProblem(found);
     if (!found) submit.mutate();
   };
@@ -87,8 +87,8 @@ function Join() {
           <Ghayma className="h-20 w-20 shrink-0" />
           <p className="glass min-w-0 flex-1 rounded-3xl rounded-br-md px-4 py-3 leading-relaxed">
             {mode === "new"
-              ? "اختار اسم مستعار يعجبك — بلاش اسمك الحقيقي — ورمز سري تفتكره."
-              : "أهلاً بيك تاني! اكتب نفس الاسم والرمز السري."}
+              ? "اختار اسم مستعار يعجبك — بلاش اسمك الحقيقي — وكلمة سر تفتكرها."
+              : "أهلاً بيك تاني! اكتب نفس الاسم وكلمة السر."}
           </p>
         </div>
 
@@ -124,19 +124,19 @@ function Join() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="pin">الرمز السري</Label>
+            <Label htmlFor="pin">كلمة السر</Label>
             <Input
               id="pin"
               type="password"
               dir="ltr"
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className={`${field} text-center`}
-              maxLength={20}
+              maxLength={40}
               autoComplete={mode === "new" ? "new-password" : "current-password"}
             />
             {mode === "new" && (
-              <p className="text-sm text-muted-foreground">4 خانات على الأقل. لو نسيته، معلمك يقدر يغيّره.</p>
+              <p className="text-sm text-muted-foreground">8 خانات على الأقل (حروف أو أرقام). لو نسيتها، معلمك يديك واحدة جديدة.</p>
             )}
           </div>
 

@@ -7,6 +7,7 @@ import { DailyAndBadges } from "@/components/game/DailyAndBadges";
 import { GhaymaSays } from "@/components/game/Ghayma";
 import { LessonList } from "@/components/game/LessonList";
 import { LevelCard } from "@/components/game/LevelCard";
+import { NewPasswordCard } from "@/components/game/NewPasswordCard";
 import { SpaceBackground } from "@/components/game/SpaceBackground";
 import { TopBar } from "@/components/game/TopBar";
 import { RouteMissing, RouteProblem } from "@/components/RouteFallbacks";
@@ -71,6 +72,24 @@ function Play() {
       setBusy(false);
     }
   };
+
+  if (student.mustChangePassword) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-8">
+        <SpaceBackground />
+        <main>
+          <NewPasswordCard nickname={student.nickname} onDone={() => void router.invalidate()} />
+          <button
+            type="button"
+            onClick={() => void onLogout()}
+            className="mx-auto mt-4 block text-sm text-muted-foreground underline"
+          >
+            خروج
+          </button>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto min-h-screen max-w-5xl px-4 pb-16">
