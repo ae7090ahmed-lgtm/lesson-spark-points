@@ -1,0 +1,165 @@
+{
+  "items": [
+    {
+      "id": "hint1",
+      "name": "تلميح إضافي",
+      "category": "hint",
+      "price": 30,
+      "emoji": "💡",
+      "minLevel": 0,
+      "desc": "بيشيل إجابتين غلط من سؤال في الدرس."
+    },
+    {
+      "id": "spin1",
+      "name": "لفة زيادة للعجلة",
+      "category": "spin",
+      "price": 80,
+      "emoji": "🎡",
+      "minLevel": 0,
+      "desc": "لفة زيادة في عجلة الحظ."
+    },
+    {
+      "id": "title-cloud",
+      "name": "مستكشف السحاب",
+      "category": "title",
+      "price": 50,
+      "emoji": "☁️",
+      "minLevel": 0,
+      "desc": "لقب يظهر على بطاقتك."
+    },
+    {
+      "id": "title-wind",
+      "name": "صائد الرياح",
+      "category": "title",
+      "price": 150,
+      "emoji": "🌬️",
+      "minLevel": 1,
+      "desc": "لقب يظهر على بطاقتك."
+    },
+    {
+      "id": "title-ozone",
+      "name": "حارس الأوزون الصغير",
+      "category": "title",
+      "price": 250,
+      "emoji": "🛡️",
+      "minLevel": 2,
+      "desc": "لقب يظهر على بطاقتك."
+    },
+    {
+      "id": "title-sky",
+      "name": "سيد السماء",
+      "category": "title",
+      "price": 400,
+      "emoji": "🌌",
+      "minLevel": 3,
+      "desc": "لقب يظهر على بطاقتك."
+    },
+    {
+      "id": "frame-cyan",
+      "name": "إطار سيان",
+      "category": "frame",
+      "price": 100,
+      "emoji": "🔵",
+      "minLevel": 0,
+      "color": "#22d3ee",
+      "desc": "إطار ملوّن حوالين بطاقتك."
+    },
+    {
+      "id": "frame-violet",
+      "name": "إطار بنفسجي",
+      "category": "frame",
+      "price": 200,
+      "emoji": "🟣",
+      "minLevel": 1,
+      "color": "#a78bfa",
+      "desc": "إطار ملوّن حوالين بطاقتك."
+    },
+    {
+      "id": "frame-gold",
+      "name": "إطار ذهبي",
+      "category": "frame",
+      "price": 400,
+      "emoji": "🟡",
+      "minLevel": 3,
+      "color": "#fbbf24",
+      "desc": "إطار ملوّن حوالين بطاقتك."
+    },
+    {
+      "id": "skin-sun",
+      "name": "غيمة مشمسة",
+      "category": "skin",
+      "price": 150,
+      "emoji": "⛅",
+      "minLevel": 0,
+      "desc": "شكل جديد لغيمة على بطاقتك."
+    },
+    {
+      "id": "skin-rain",
+      "name": "غيمة ماطرة",
+      "category": "skin",
+      "price": 150,
+      "emoji": "🌧️",
+      "minLevel": 1,
+      "desc": "شكل جديد لغيمة على بطاقتك."
+    },
+    {
+      "id": "skin-storm",
+      "name": "غيمة رعدية",
+      "category": "skin",
+      "price": 300,
+      "emoji": "⛈️",
+      "minLevel": 2,
+      "desc": "شكل جديد لغيمة على بطاقتك."
+    },
+    {
+      "id": "skin-rocket",
+      "name": "غيمة رائد فضاء",
+      "category": "skin",
+      "price": 600,
+      "emoji": "🚀",
+      "minLevel": 4,
+      "desc": "شكل جديد لغيمة على بطاقتك."
+    },
+    {
+      "id": "theme-dawn",
+      "name": "خلفية الفجر",
+      "category": "theme",
+      "price": 200,
+      "emoji": "🌅",
+      "minLevel": 0,
+      "from": "#7c3aed",
+      "to": "#f97316",
+      "desc": "خلفية بطاقتك."
+    },
+    {
+      "id": "theme-night",
+      "name": "خلفية الليل",
+      "category": "theme",
+      "price": 350,
+      "emoji": "🌃",
+      "minLevel": 2,
+      "from": "#0f172a",
+      "to": "#4338ca",
+      "desc": "خلفية بطاقتك."
+    },
+    {
+      "id": "theme-aurora",
+      "name": "خلفية الشفق",
+      "category": "theme",
+      "price": 500,
+      "emoji": "🌠",
+      "minLevel": 3,
+      "from": "#10b981",
+      "to": "#6366f1",
+      "desc": "خلفية بطاقتك."
+    }
+  ],
+  "categoryLabels": {
+    "hint": "تلميحات",
+    "spin": "عجلة",
+    "title": "ألقاب",
+    "frame": "إطارات",
+    "skin": "أشكال غيمة",
+    "theme": "خلفيات"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "appName": "رحلة الغلاف",
+  "passPercent": 70,
+  "points": {
+    "correctFirstTry": 10,
+    "correctSecondTry": 5,
+    "speedBonus": 3,
+    "streakOf3Bonus": 5,
+    "lessonComplete": 50,
+    "dailyChallenge": 30
+  },
+  "dailyLimits": {
+    "wheel": 1,
+    "puzzle": 3,
+    "lab": 3,
+    "contest": 3
+  },
+  "levels": [
+    {
+      "id": "tropo",
+      "name": "تروبوسفير",
+      "title": "مستكشف الطقس",
+      "minPoints": 0
+    },
+    {
+      "id": "strato",
+      "name": "ستراتوسفير",
+      "title": "طيار الستراتوسفير",
+      "minPoints": 200
+    },
+    {
+      "id": "meso",
+      "name": "ميزوسفير",
+      "title": "صائد الشهب",
+      "minPoints": 500
+    },
+    {
+      "id": "thermo",
+      "name": "ثيرموسفير",
+      "title": "نجم الشفق",
+      "minPoints": 1000
+    },
+    {
+      "id": "exo",
+      "name": "إكسوسفير",
+      "title": "رائد الفضاء",
+      "minPoints": 2000
+    }
+  ],
+  "activity": {
+    "puzzleComplete": 15,
+    "labComplete": 15,
+    "labCorrectBonus": 5,
+    "chestMin": 10,
+    "chestMax": 30,
+    "badgeDuplicatePoints": 25
+  },
+  "wheel": {
+    "slots": [
+      {
+        "id": "p10",
+        "label": "10 نقاط",
+        "kind": "points",
+        "value": 10,
+        "weight": 30
+      },
+      {
+        "id": "p20",
+        "label": "20 نقطة",
+        "kind": "points",
+        "value": 20,
+        "weight": 22
+      },
+      {
+        "id": "p50",
+        "label": "50 نقطة",
+        "kind": "points",
+        "value": 50,
+        "weight": 12
+      },
+      {
+        "id": "p100",
+        "label": "100 نقطة",
+        "kind": "points",
+        "value": 100,
+        "weight": 3
+      },
+      {
+        "id": "hint",
+        "label": "تلميح مجاني",
+        "kind": "hint",
+        "value": 1,
+        "weight": 13
+      },
+      {
+        "id": "spin",
+        "label": "لفة زيادة",
+        "kind": "spin",
+        "value": 1,
+        "weight": 8
+      },
+      {
+        "id": "chest",
+        "label": "صندوق كنز",
+        "kind": "chest",
+        "value": 1,
+        "weight": 8
+      },
+      {
+        "id": "badge",
+        "label": "شارة",
+        "kind": "badge",
+        "value": 0,
+        "weight": 4
+      }
+    ]
+  },
+  "contest": {
+    "quickCount": 10,
+    "quickPerCorrect": 5,
+    "dailyCount": 3,
+    "dailyPass": 2,
+    "weeklyCount": 10,
+    "weeklyPerCorrect": 10,
+    "weeklyBonusAt": 8,
+    "weeklyBonus": 50,
+    "secondsPerQuestion": 20,
+    "reviewPoints": 3
+  }
+}
