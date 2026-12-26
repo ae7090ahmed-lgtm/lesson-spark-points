@@ -2,8 +2,6 @@ import { clearSession, updateSession, useSession } from "@tanstack/react-start/s
 
 interface StudentSession {
   studentId?: string;
-  /** Password version at sign-in: a changed or reset password ends older sessions. */
-  v?: number;
 }
 
 // Built per call: env is injected per request on the edge runtime.
@@ -19,15 +17,14 @@ function sessionConfig() {
   };
 }
 
-export async function readStudentSession(): Promise<{ studentId: string; version: number } | null> {
+export async function readStudentId(): Promise<string | null> {
   const session = await useSession<StudentSession>(sessionConfig());
-  const { studentId, v } = session.data;
-  return studentId ? { studentId, version: v ?? 0 } : null;
+  return session.data.studentId ?? null;
 }
 
-/** Only call with an id the server has just verified (password check or fresh sign-up). */
-export async function writeStudentSession(studentId: string, version: number): Promise<void> {
-  await updateSession<StudentSession>(sessionConfig(), { studentId, v: version });
+/** Only call with an id the server has just verified (PIN check or fresh sign-up). */
+export async function writeStudentId(studentId: string): Promise<void> {
+  await updateSession<StudentSession>(sessionConfig(), { studentId });
 }
 
 export async function clearStudentSession(): Promise<void> {

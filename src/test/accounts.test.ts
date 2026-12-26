@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { hashPin, newSalt, verifyPin } from "@/lib/pin-hash";
-import { credentialsProblem } from "@/lib/account-rules";
 import { cairoToday, nextStreak } from "@/lib/streak";
 
 describe("student PIN", () => {
@@ -29,15 +28,5 @@ describe("daily streak", () => {
   });
   it("uses the Egyptian day", () => {
     expect(cairoToday(new Date("2026-12-22T22:30:00Z"))).toBe("2026-12-23");
-  });
-});
-
-describe("student password", () => {
-  it("needs at least 8 characters for a new account", () => {
-    expect(credentialsProblem("ABC123", "نجم", "1234567", true)).not.toBeNull();
-    expect(credentialsProblem("ABC123", "نجم", "12345678", true)).toBeNull();
-  });
-  it("lets an existing account type whatever it has", () => {
-    expect(credentialsProblem("ABC123", "نجم", "4821", false)).toBeNull();
   });
 });

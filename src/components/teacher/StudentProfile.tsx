@@ -1,22 +1,17 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
-import { Award, Flame, Gift, KeyRound, PencilLine, Star, UserMinus } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Award, Flame, Gift, PencilLine, Star } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { allLessons, formatSeen, progressOf, studentStats, type StudentRow } from "@/lib/teacher-data";
-import { resetStudentPin } from "@/lib/teacher.functions";
 import { AwardForm } from "./AwardForm";
 
-type View = "info" | "award" | "adjust" | "password" | "remove";
+type View = "info" | "award" | "adjust";
 
 const TITLES: Record<View, string> = {
   info: "ملف الطالب",
   award: "جايزة",
   adjust: "تصحيح نقاط",
-  password: "كلمة سر جديدة",
-  remove: "شيل من الفصل",
 };
 
 interface Props {
@@ -28,8 +23,6 @@ interface Props {
 
 export function StudentProfile({ student, onClose, onChanged }: Props) {
   const [view, setView] = useState<View>("info");
-  const [newPassword, setNewPassword] = useState<string | null>(null);
-  const reset = useServerFn(resetStudentPin);
   const stats = studentStats(student);
   const progress = progressOf(student.lesson_progress);
 
@@ -48,28 +41,6 @@ export function StudentProfile({ student, onClose, onChanged }: Props) {
     },
   });
 
-  const makePassword = useMutation({
-    mutationFn: () => reset({ data: { studentId: student.id } }),
-    onSuccess: (result) => {
-      if (result.password) setNewPassword(result.password);
-      else toast.error("كلمة السر ما اتغيرتش. جرّب تاني.");
-    },
-    onError: () => toast.error("كلمة السر ما اتغيرتش. جرّب تاني."),
-  });
-
-  const remove = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.from("students").delete().eq("id", student.id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success(`${student.nickname} اتشال من الفصل`);
-      onChanged();
-      onClose();
-    },
-    onError: () => toast.error("الطالب ما اتشالش. جرّب تاني."),
-  });
-
   const done = () => {
     onChanged();
     void awards.refetch();
@@ -77,12 +48,6 @@ export function StudentProfile({ student, onClose, onChanged }: Props) {
   };
   const action =
     "flex h-12 items-center justify-center gap-1.5 rounded-full border border-border px-3 text-sm font-bold hover:bg-accent";
-  const back = (
-    <button type="button" onClick={() => setView("info")} className="h-12 rounded-full border border-border font-bold hover:bg-accent">
-      رجوع
-    </button>
-  );
-
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl border-border bg-popover">
@@ -181,14 +146,6 @@ export function StudentProfile({ student, onClose, onChanged }: Props) {
                 <PencilLine className="h-4 w-4" aria-hidden />
                 تصحيح نقاط
               </button>
-              <button type="button" onClick={() => setView("password")} className={action}>
-                <KeyRound className="h-4 w-4" aria-hidden />
-                كلمة سر جديدة
-              </button>
-              <button type="button" onClick={() => setView("remove")} className={`${action} text-destructive`}>
-                <UserMinus className="h-4 w-4" aria-hidden />
-                شيل من الفصل
-              </button>
             </div>
           </div>
         )}
@@ -197,59 +154,6 @@ export function StudentProfile({ student, onClose, onChanged }: Props) {
           <AwardForm studentIds={[student.id]} mode={view} onDone={done} onCancel={() => setView("info")} />
         )}
 
-        {view === "password" && (
-          <div className="space-y-4">
-            {newPassword ? (
-              <>
-                <p className="leading-relaxed">
-                  دي كلمة السر المؤقتة. اكتبها أو اديها للطالب دلوقتي — مش هتظهر تاني. أول ما يدخل بيها هيختار كلمة سر جديدة.
-                </p>
-                <p dir="ltr" data-testid="temp-password" className="rounded-2xl bg-muted p-4 text-center text-3xl font-black tracking-widest">
-                  {newPassword}
-                </p>
-                <button type="button" onClick={onClose} className="btn-neon h-12 w-full rounded-full font-black">
-                  تمام
-                </button>
-              </>
-            ) : (
-              <>
-                <p className="leading-relaxed">
-                  هنعمل كلمة سر مؤقتة لـ {student.nickname}. كلمة السر القديمة هتتلغي، ولو فاتح على أي جهاز هيتخرّج منه.
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => makePassword.mutate()}
-                    disabled={makePassword.isPending}
-                    className="btn-neon h-12 rounded-full font-black disabled:opacity-60"
-                  >
-                    {makePassword.isPending ? "لحظة..." : "اعمل كلمة سر"}
-                  </button>
-                  {back}
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {view === "remove" && (
-          <div className="space-y-4">
-            <p className="leading-relaxed">
-              متأكد إنك عايز تشيل {student.nickname} من الفصل؟ نقاطه وتقدمه وشاراته هيتمسحوا ومش هيرجعوا.
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => remove.mutate()}
-                disabled={remove.isPending}
-                className="h-12 rounded-full bg-destructive font-black text-destructive-foreground disabled:opacity-60"
-              >
-                {remove.isPending ? "لحظة..." : "أيوه، شيله"}
-              </button>
-              {back}
-            </div>
-          </div>
-        )}
       </DialogContent>
     </Dialog>
   );
