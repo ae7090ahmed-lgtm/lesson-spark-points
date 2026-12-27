@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Copy, Users } from "lucide-react";
+import { Copy, Trash2, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { lovable } from "@/integrations/lovable-client";
@@ -24,6 +25,7 @@ function Classes() {
   const { data: session } = lovable.auth.useSession();
   const qc = useQueryClient();
   const [name, setName] = useState("");
+  const [doomed, setDoomed] = useState<{ id: string; name: string; count: number } | null>(null);
 
   const classes = useQuery({
     queryKey: ["classes"],
@@ -50,6 +52,20 @@ function Classes() {
       void qc.invalidateQueries({ queryKey: ["classes"] });
     },
     onError: () => toast.error("الفصل ما اتعملش. جرّب تاني."),
+  });
+
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase.from("classes").delete().eq("id", id).select("id");
+      if (error) throw error;
+      if (data.length === 0) throw new Error("not deleted");
+    },
+    onSuccess: () => {
+      setDoomed(null);
+      toast.success("الفصل اتحذف");
+      void qc.invalidateQueries({ queryKey: ["classes"] });
+    },
+    onError: () => toast.error("الفصل ما اتحذفش. جرّب تاني."),
   });
 
   const onSubmit = (e: FormEvent) => {
@@ -124,9 +140,41 @@ function Classes() {
                 رابط الدعوة
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => setDoomed({ id: c.id, name: c.name, count: c.students[0]?.count ?? 0 })}
+              className="mt-2 flex h-12 w-full items-center justify-center gap-1.5 rounded-full border border-destructive/60 text-sm font-bold text-destructive hover:bg-destructive/15"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden />
+              حذف الفصل
+            </button>
           </li>
         ))}
       </ul>
+
+      <Dialog open={doomed !== null} onOpenChange={(open) => !open && setDoomed(null)}>
+        <DialogContent className="rounded-3xl border-border bg-popover">
+          <DialogHeader className="pr-8 text-right sm:text-right">
+            <DialogTitle className="text-xl font-black">حذف الفصل — {doomed?.name}</DialogTitle>
+            <DialogDescription>
+              الفصل وكل طلابه ({doomed?.count ?? 0}) ونقاطهم وجوايزهم هيتمسحوا ومش هينفع يرجعوا.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={remove.isPending}
+              onClick={() => doomed && remove.mutate(doomed.id)}
+              className="h-12 rounded-full border border-destructive bg-destructive/20 font-black hover:bg-destructive/30 disabled:opacity-60"
+            >
+              {remove.isPending ? "لحظة..." : "أيوه، احذف"}
+            </button>
+            <button type="button" onClick={() => setDoomed(null)} className="h-12 rounded-full border border-border font-bold hover:bg-accent">
+              إلغاء
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

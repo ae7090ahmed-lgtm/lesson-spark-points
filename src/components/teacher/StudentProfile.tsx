@@ -1,17 +1,19 @@
-import { useQuery } from "@tanstack/react-query";
-import { Award, Flame, Gift, PencilLine, Star } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Award, Flame, Gift, PencilLine, Star, UserMinus } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { allLessons, formatSeen, progressOf, studentStats, type StudentRow } from "@/lib/teacher-data";
 import { AwardForm } from "./AwardForm";
 
-type View = "info" | "award" | "adjust";
+type View = "info" | "award" | "adjust" | "remove";
 
 const TITLES: Record<View, string> = {
   info: "ملف الطالب",
   award: "جايزة",
   adjust: "تصحيح نقاط",
+  remove: "شيل من الفصل",
 };
 
 interface Props {
@@ -46,6 +48,18 @@ export function StudentProfile({ student, onClose, onChanged }: Props) {
     void awards.refetch();
     setView("info");
   };
+  const remove = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.from("students").delete().eq("id", student.id).select("id");
+      if (error) throw error;
+      if (data.length === 0) throw new Error("not removed");
+    },
+    onSuccess: () => {
+      toast.success(`${student.nickname} اتشال من الفصل`);
+      onChanged();
+      onClose();
+    },
+  });
   const action =
     "flex h-12 items-center justify-center gap-1.5 rounded-full border border-border px-3 text-sm font-bold hover:bg-accent";
   return (
@@ -147,6 +161,14 @@ export function StudentProfile({ student, onClose, onChanged }: Props) {
                 تصحيح نقاط
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => setView("remove")}
+              className="flex h-12 w-full items-center justify-center gap-1.5 rounded-full border border-destructive/60 px-3 text-sm font-bold text-destructive hover:bg-destructive/15"
+            >
+              <UserMinus className="h-4 w-4" aria-hidden />
+              شيل من الفصل
+            </button>
           </div>
         )}
 
@@ -154,6 +176,32 @@ export function StudentProfile({ student, onClose, onChanged }: Props) {
           <AwardForm studentIds={[student.id]} mode={view} onDone={done} onCancel={() => setView("info")} />
         )}
 
+        {view === "remove" && (
+          <div className="space-y-4">
+            <p className="leading-relaxed">
+              متأكد إنك عايز تشيل <strong>{student.nickname}</strong> من الفصل؟ نقاطه وشاراته وكل تقدمه هيتمسحوا ومش
+              هينفع يرجعوا.
+            </p>
+            {remove.isError && (
+              <p role="alert" className="rounded-2xl bg-destructive/15 p-3 text-sm font-bold">
+                ما اتشالش. جرّب تاني.
+              </p>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={remove.isPending}
+                onClick={() => remove.mutate()}
+                className="h-12 rounded-full border border-destructive bg-destructive/20 font-black hover:bg-destructive/30 disabled:opacity-60"
+              >
+                {remove.isPending ? "لحظة..." : "أيوه، شيله"}
+              </button>
+              <button type="button" onClick={() => setView("info")} className="h-12 rounded-full border border-border font-bold hover:bg-accent">
+                إلغاء
+              </button>
+            </div>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );
