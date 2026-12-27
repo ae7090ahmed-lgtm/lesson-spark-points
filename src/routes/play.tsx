@@ -16,14 +16,15 @@ import { LevelCard } from "@/components/game/LevelCard";
 import { SpaceBackground } from "@/components/game/SpaceBackground";
 import { TopBar } from "@/components/game/TopBar";
 import { RouteMissing, RouteProblem } from "@/components/RouteFallbacks";
+import { getActivityState } from "@/lib/activity.functions";
 import { useSound } from "@/lib/sound";
 import { markMessagesSeen, openStudentHome, signOutStudent } from "@/lib/student.functions";
 
 export const Route = createFileRoute("/play")({
   loader: async () => {
-    const home = await openStudentHome();
+    const [home, activity] = await Promise.all([openStudentHome(), getActivityState()]);
     if (!home) throw redirect({ to: "/" });
-    return home;
+    return { ...home, dailyDone: activity?.dailyDone ?? false };
   },
   head: () => ({
     meta: [
@@ -136,10 +137,13 @@ function Play() {
               onLogout={() => void onLogout()}
             />
             <DailyAndBadges
-              dailyDone={false}
+              dailyDone={student.dailyDone}
               hints={student.hints}
               earnedBadges={student.badges}
-              onDaily={() => say("التحدي اليومي هيتفتح مع أول درس. استناني!")}
+              onDaily={() => {
+                sound.click();
+                void navigate({ to: "/contest" });
+              }}
             />
           </div>
           <div className="space-y-6">
