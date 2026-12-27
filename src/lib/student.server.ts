@@ -1,4 +1,9 @@
+import badges from "@/data/badges.json";
+import content from "@/data/content.json";
+import settings from "@/data/settings.json";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { scoreLesson, type Attempt } from "./lesson-scoring";
+import { isLessonUnlocked } from "./levels";
 import { hashPin, newSalt, verifyPin } from "./pin-hash";
 import { cairoToday, nextStreak } from "./streak";
 import { clearStudentSession, readStudentId, writeStudentId } from "./student-auth.server";
@@ -55,7 +60,11 @@ export async function setStudentPin(studentId: string, pin: string): Promise<boo
   return !error;
 }
 
-export async function joinStudent({ code, nickname, pin }: StudentCredentials): Promise<AuthResult> {
+export async function joinStudent({
+  code,
+  nickname,
+  pin,
+}: StudentCredentials): Promise<AuthResult> {
   const classId = await findClassId(code);
   if (!classId) return { ok: false, error: "كود الفصل مش صح. اتأكد منه من معلمك." };
 
@@ -79,7 +88,11 @@ export async function joinStudent({ code, nickname, pin }: StudentCredentials): 
   return { ok: true };
 }
 
-export async function loginStudent({ code, nickname, pin }: StudentCredentials): Promise<AuthResult> {
+export async function loginStudent({
+  code,
+  nickname,
+  pin,
+}: StudentCredentials): Promise<AuthResult> {
   const wrong: AuthResult = { ok: false, error: "كود الفصل أو الاسم أو الرمز السري مش صح." };
   const classId = await findClassId(code);
   if (!classId) return wrong;
@@ -124,11 +137,19 @@ export async function loadStudentHome(): Promise<StudentHome | null> {
   const streakDays = nextStreak(s.last_active_date, today, s.streak_days);
   await supabaseAdmin
     .from("students")
-    .update({ streak_days: streakDays, last_active_date: today, last_seen_at: new Date().toISOString() })
+    .update({
+      streak_days: streakDays,
+      last_active_date: today,
+      last_seen_at: new Date().toISOString(),
+    })
     .eq("id", s.id);
 
   const [{ data: cls }, { data: awards }] = await Promise.all([
-    supabaseAdmin.from("classes").select("name,lesson_overrides").eq("id", s.class_id).maybeSingle(),
+    supabaseAdmin
+      .from("classes")
+      .select("name,lesson_overrides")
+      .eq("id", s.class_id)
+      .maybeSingle(),
     supabaseAdmin
       .from("student_awards")
       .select("id,kind,points,badge_name,message")
@@ -165,4 +186,111 @@ export async function markStudentMessagesSeen(): Promise<void> {
     .update({ seen_at: new Date().toISOString() })
     .eq("student_id", studentId)
     .is("seen_at", null);
+}
+
+/** Passing these lessons earns these badges (ids from badges.json). */
+const LESSON_BADGES: Record<string, string> = { l1: "rookie-astronaut", l2: "ozone-guard" };
+
+export type LessonResult =
+  | {
+      ok: true;
+      correct: number;
+      total: number;
+      percent: number;
+      best: number;
+      awarded: number;
+      points: number;
+      passed: boolean;
+      badge?: string | undefined;
+    }
+  | { ok: false; error: string };
+
+/**
+ * Scores a finished lesson on the server (the browser only sends which options were picked),
+ * then adds only the NEW points: the gain over the best run so far, plus the lesson-complete
+ * bonus once. Extra keys in lesson_progress ("pts:<lesson>", "done:<lesson>") hold that state.
+ */
+export async function submitLessonResult(
+  lessonId: string,
+  attempts: Attempt[],
+): Promise<LessonResult> {
+  const studentId = await readStudentId();
+  if (!studentId) return { ok: false, error: "سجّل دخولك الأول." };
+
+  const unit = content.units[0];
+  const lesson = unit?.lessons.find((l) => l.id === lessonId);
+  if (!unit || !lesson || lesson.questions.length === 0)
+    return { ok: false, error: "الدرس ده مش موجود." };
+  if (attempts.length !== lesson.questions.length)
+    return { ok: false, error: "الإجابات مش مكتملة." };
+
+  const { data: s } = await supabaseAdmin
+    .from("students")
+    .select("id,class_id,points,badges,lesson_progress")
+    .eq("id", studentId)
+    .maybeSingle();
+  if (!s) return { ok: false, error: "حسابك مش موجود." };
+
+  const { data: cls } = await supabaseAdmin
+    .from("classes")
+    .select("lesson_overrides")
+    .eq("id", s.class_id)
+    .maybeSingle();
+
+  const progress = record(s.lesson_progress, isNumber);
+  const overrides = record(cls?.lesson_overrides, isString);
+  const ids = unit.lessons.map((l) => l.id);
+  if (!isLessonUnlocked(ids, lessonId, progress, settings.passPercent, overrides)) {
+    return { ok: false, error: "الدرس ده لسه مقفول." };
+  }
+
+  const score = scoreLesson(
+    lesson.questions.map((q) => q.answer),
+    attempts,
+  );
+  const oldBest = progress[lessonId] ?? 0;
+  const oldPoints = progress[`pts:${lessonId}`] ?? 0;
+  const passed = score.percent >= settings.passPercent;
+  const bonus = passed && progress[`done:${lessonId}`] !== 1 ? settings.points.lessonComplete : 0;
+  const awarded = Math.max(0, score.points - oldPoints) + bonus;
+  const best = Math.max(oldBest, score.percent);
+
+  const nextProgress: Record<string, number> = {
+    ...progress,
+    [lessonId]: best,
+    [`pts:${lessonId}`]: Math.max(oldPoints, score.points),
+    [`ok:${lessonId}`]: Math.max(progress[`ok:${lessonId}`] ?? 0, score.correct),
+  };
+  if (passed) nextProgress[`done:${lessonId}`] = 1;
+  // Remember the questions missed on the first try, for the smart review.
+  lesson.questions.forEach((q, i) => {
+    const attempt = attempts[i];
+    if (attempt && attempt.first !== q.answer) nextProgress[`wrong:${q.id}`] = 1;
+  });
+
+  const badgeId = passed ? LESSON_BADGES[lessonId] : undefined;
+  const earnedBadge = badgeId && !s.badges.includes(badgeId) ? badgeId : undefined;
+  const nextBadges = earnedBadge ? [...s.badges, earnedBadge] : s.badges;
+
+  // Only write if the points did not change meanwhile (stops a double submit from paying twice).
+  const { data: updated, error } = await supabaseAdmin
+    .from("students")
+    .update({ points: s.points + awarded, lesson_progress: nextProgress, badges: nextBadges })
+    .eq("id", s.id)
+    .eq("points", s.points)
+    .select("id");
+  if (error || !updated || updated.length === 0)
+    return { ok: false, error: "حصلت مشكلة. جرّب تاني." };
+
+  return {
+    ok: true,
+    correct: score.correct,
+    total: score.total,
+    percent: score.percent,
+    best,
+    awarded,
+    points: s.points + awarded,
+    passed,
+    badge: earnedBadge ? badges.find((b) => b.id === earnedBadge)?.name : undefined,
+  };
 }

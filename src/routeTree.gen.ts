@@ -10,9 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ContestRouteImport } from './routes/contest'
 import { Route as JoinRouteImport } from './routes/join'
+import { Route as LabRouteImport } from './routes/lab'
 import { Route as PlayRouteImport } from './routes/play'
+import { Route as PuzzleRouteImport } from './routes/puzzle'
+import { Route as ReviewRouteImport } from './routes/review'
+import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TeacherRouteImport } from './routes/teacher'
+import { Route as TreasureRouteImport } from './routes/treasure'
+import { Route as WheelRouteImport } from './routes/wheel'
+import { Route as LessonLessonIdRouteImport } from './routes/lesson.$lessonId'
 import { Route as TeacherIndexRouteImport } from './routes/teacher.index'
 import { Route as TeacherClassIdRouteImport } from './routes/teacher.$classId'
 import { Route as TeacherGuideRouteImport } from './routes/teacher.guide'
@@ -23,9 +31,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContestRoute = ContestRouteImport.update({
+  id: '/contest',
+  path: '/contest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JoinRoute = JoinRouteImport.update({
   id: '/join',
   path: '/join',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabRoute = LabRouteImport.update({
+  id: '/lab',
+  path: '/lab',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayRoute = PlayRouteImport.update({
@@ -33,9 +51,39 @@ const PlayRoute = PlayRouteImport.update({
   path: '/play',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PuzzleRoute = PuzzleRouteImport.update({
+  id: '/puzzle',
+  path: '/puzzle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewRoute = ReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TeacherRoute = TeacherRouteImport.update({
   id: '/teacher',
   path: '/teacher',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TreasureRoute = TreasureRouteImport.update({
+  id: '/treasure',
+  path: '/treasure',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WheelRoute = WheelRouteImport.update({
+  id: '/wheel',
+  path: '/wheel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LessonLessonIdRoute = LessonLessonIdRouteImport.update({
+  id: '/lesson/$lessonId',
+  path: '/lesson/$lessonId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TeacherIndexRoute = TeacherIndexRouteImport.update({
@@ -61,9 +109,17 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/contest': typeof ContestRoute
   '/join': typeof JoinRoute
+  '/lab': typeof LabRoute
   '/play': typeof PlayRoute
+  '/puzzle': typeof PuzzleRoute
+  '/review': typeof ReviewRoute
+  '/shop': typeof ShopRoute
   '/teacher': typeof TeacherRouteWithChildren
+  '/treasure': typeof TreasureRoute
+  '/wheel': typeof WheelRoute
+  '/lesson/$lessonId': typeof LessonLessonIdRoute
   '/teacher/$classId': typeof TeacherClassIdRoute
   '/teacher/guide': typeof TeacherGuideRoute
   '/teacher/': typeof TeacherIndexRoute
@@ -71,8 +127,16 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contest': typeof ContestRoute
   '/join': typeof JoinRoute
+  '/lab': typeof LabRoute
   '/play': typeof PlayRoute
+  '/puzzle': typeof PuzzleRoute
+  '/review': typeof ReviewRoute
+  '/shop': typeof ShopRoute
+  '/treasure': typeof TreasureRoute
+  '/wheel': typeof WheelRoute
+  '/lesson/$lessonId': typeof LessonLessonIdRoute
   '/teacher/$classId': typeof TeacherClassIdRoute
   '/teacher/guide': typeof TeacherGuideRoute
   '/teacher': typeof TeacherIndexRoute
@@ -81,9 +145,17 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/contest': typeof ContestRoute
   '/join': typeof JoinRoute
+  '/lab': typeof LabRoute
   '/play': typeof PlayRoute
+  '/puzzle': typeof PuzzleRoute
+  '/review': typeof ReviewRoute
+  '/shop': typeof ShopRoute
   '/teacher': typeof TeacherRouteWithChildren
+  '/treasure': typeof TreasureRoute
+  '/wheel': typeof WheelRoute
+  '/lesson/$lessonId': typeof LessonLessonIdRoute
   '/teacher/$classId': typeof TeacherClassIdRoute
   '/teacher/guide': typeof TeacherGuideRoute
   '/teacher/': typeof TeacherIndexRoute
@@ -93,9 +165,17 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/contest'
     | '/join'
+    | '/lab'
     | '/play'
+    | '/puzzle'
+    | '/review'
+    | '/shop'
     | '/teacher'
+    | '/treasure'
+    | '/wheel'
+    | '/lesson/$lessonId'
     | '/teacher/$classId'
     | '/teacher/guide'
     | '/teacher/'
@@ -103,8 +183,16 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/contest'
     | '/join'
+    | '/lab'
     | '/play'
+    | '/puzzle'
+    | '/review'
+    | '/shop'
+    | '/treasure'
+    | '/wheel'
+    | '/lesson/$lessonId'
     | '/teacher/$classId'
     | '/teacher/guide'
     | '/teacher'
@@ -112,9 +200,17 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/contest'
     | '/join'
+    | '/lab'
     | '/play'
+    | '/puzzle'
+    | '/review'
+    | '/shop'
     | '/teacher'
+    | '/treasure'
+    | '/wheel'
+    | '/lesson/$lessonId'
     | '/teacher/$classId'
     | '/teacher/guide'
     | '/teacher/'
@@ -123,9 +219,17 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ContestRoute: typeof ContestRoute
   JoinRoute: typeof JoinRoute
+  LabRoute: typeof LabRoute
   PlayRoute: typeof PlayRoute
+  PuzzleRoute: typeof PuzzleRoute
+  ReviewRoute: typeof ReviewRoute
+  ShopRoute: typeof ShopRoute
   TeacherRoute: typeof TeacherRouteWithChildren
+  TreasureRoute: typeof TreasureRoute
+  WheelRoute: typeof WheelRoute
+  LessonLessonIdRoute: typeof LessonLessonIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -138,11 +242,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contest': {
+      id: '/contest'
+      path: '/contest'
+      fullPath: '/contest'
+      preLoaderRoute: typeof ContestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/join': {
       id: '/join'
       path: '/join'
       fullPath: '/join'
       preLoaderRoute: typeof JoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab': {
+      id: '/lab'
+      path: '/lab'
+      fullPath: '/lab'
+      preLoaderRoute: typeof LabRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/play': {
@@ -152,11 +270,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/puzzle': {
+      id: '/puzzle'
+      path: '/puzzle'
+      fullPath: '/puzzle'
+      preLoaderRoute: typeof PuzzleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review': {
+      id: '/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof ReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/teacher': {
       id: '/teacher'
       path: '/teacher'
       fullPath: '/teacher'
       preLoaderRoute: typeof TeacherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/treasure': {
+      id: '/treasure'
+      path: '/treasure'
+      fullPath: '/treasure'
+      preLoaderRoute: typeof TreasureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wheel': {
+      id: '/wheel'
+      path: '/wheel'
+      fullPath: '/wheel'
+      preLoaderRoute: typeof WheelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lesson/$lessonId': {
+      id: '/lesson/$lessonId'
+      path: '/lesson/$lessonId'
+      fullPath: '/lesson/$lessonId'
+      preLoaderRoute: typeof LessonLessonIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/teacher/': {
@@ -207,9 +367,17 @@ const TeacherRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ContestRoute: ContestRoute,
   JoinRoute: JoinRoute,
+  LabRoute: LabRoute,
   PlayRoute: PlayRoute,
+  PuzzleRoute: PuzzleRoute,
+  ReviewRoute: ReviewRoute,
+  ShopRoute: ShopRoute,
   TeacherRoute: TeacherRouteWithChildren,
+  TreasureRoute: TreasureRoute,
+  WheelRoute: WheelRoute,
+  LessonLessonIdRoute: LessonLessonIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

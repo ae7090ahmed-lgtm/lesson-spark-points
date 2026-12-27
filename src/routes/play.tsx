@@ -1,4 +1,10 @@
-import { createFileRoute, redirect, useNavigate, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  redirect,
+  useNavigate,
+  useRouter,
+  type ErrorComponentProps,
+} from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Gift } from "lucide-react";
 import { useRef, useState } from "react";
@@ -140,10 +146,33 @@ function Play() {
             <LessonList
               progress={student.lessonProgress}
               overrides={student.lessonOverrides}
-              onOpen={(title) => say(`درس "${title}" بيتجهز دلوقتي وهيتفتح قريب.`)}
+              onOpen={(lessonId) => {
+                sound.click();
+                void navigate({ to: "/lesson/$lessonId", params: { lessonId } });
+              }}
             />
             <ActivityGrid
-              onPick={(a: Activity) => say(`${a.title}: ${a.description} هيتفتح قريب!`)}
+              onPick={(a: Activity) => {
+                const pages: Record<
+                  string,
+                  "/wheel" | "/treasure" | "/puzzle" | "/lab" | "/contest" | "/review" | "/shop"
+                > = {
+                  contest: "/contest",
+                  review: "/review",
+                  shop: "/shop",
+                  wheel: "/wheel",
+                  treasure: "/treasure",
+                  puzzle: "/puzzle",
+                  lab: "/lab",
+                };
+                const to = pages[a.id];
+                if (to) {
+                  sound.click();
+                  void navigate({ to });
+                } else {
+                  say(`${a.title}: ${a.description} هيتفتح قريب!`);
+                }
+              }}
             />
           </div>
         </div>

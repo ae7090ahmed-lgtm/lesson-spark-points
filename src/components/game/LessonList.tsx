@@ -6,7 +6,7 @@ import { isLessonUnlocked } from "@/lib/levels";
 interface Props {
   progress: Record<string, number>;
   overrides: Record<string, string>;
-  onOpen: (lessonTitle: string) => void;
+  onOpen: (lessonId: string, lessonTitle: string) => void;
 }
 
 export function LessonList({ progress, overrides, onOpen }: Props) {
@@ -40,7 +40,13 @@ export function LessonList({ progress, overrides, onOpen }: Props) {
                   {open ? i + 1 : <Lock className="h-5 w-5" aria-hidden />}
                 </span>
                 <div className="min-w-0">
-                  <h3 className={open ? "font-bold leading-snug" : "font-bold leading-snug text-muted-foreground"}>
+                  <h3
+                    className={
+                      open
+                        ? "font-bold leading-snug"
+                        : "font-bold leading-snug text-muted-foreground"
+                    }
+                  >
                     {lesson.title}
                   </h3>
                   {open ? (
@@ -53,7 +59,10 @@ export function LessonList({ progress, overrides, onOpen }: Props) {
                         aria-valuemin={0}
                         aria-valuemax={100}
                       >
-                        <div className="h-full rounded-full bg-success" style={{ width: `${percent}%` }} />
+                        <div
+                          className="h-full rounded-full bg-success"
+                          style={{ width: `${percent}%` }}
+                        />
                       </div>
                       <span className="text-sm font-bold tabular-nums">{percent}%</span>
                     </div>
@@ -68,7 +77,7 @@ export function LessonList({ progress, overrides, onOpen }: Props) {
                 {open && (
                   <button
                     type="button"
-                    onClick={() => onOpen(lesson.title)}
+                    onClick={() => onOpen(lesson.id, lesson.title)}
                     className="btn-neon flex h-12 shrink-0 items-center gap-1.5 rounded-full px-5 font-black"
                   >
                     <Play className="h-4 w-4 fill-current" aria-hidden />
