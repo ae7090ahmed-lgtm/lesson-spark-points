@@ -213,7 +213,7 @@ function LessonPage() {
 
   return (
     <div className="mx-auto min-h-screen max-w-3xl px-4 pb-16">
-      <SpaceBackground />
+      <SpaceBackground theme={home.theme} />
       <TopBar
         points={result?.ok ? result.points : home.points}
         streakDays={home.streakDays}

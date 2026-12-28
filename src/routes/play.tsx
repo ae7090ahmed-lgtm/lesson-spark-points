@@ -81,7 +81,7 @@ function Play() {
 
   return (
     <div className="mx-auto min-h-screen max-w-5xl px-4 pb-16">
-      <SpaceBackground />
+      <SpaceBackground theme={student.theme} />
       <TopBar
         points={student.points}
         streakDays={student.streakDays}

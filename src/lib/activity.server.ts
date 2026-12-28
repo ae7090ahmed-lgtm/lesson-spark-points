@@ -54,7 +54,7 @@ const keysWith = (progress: Progress, prefix: string) =>
 
 const EQUIP_CATEGORIES = ["title", "frame", "skin", "theme"];
 
-function equippedOf(progress: Progress): Record<string, string> {
+export function equippedOf(progress: Progress): Record<string, string> {
   const out: Record<string, string> = {};
   for (const category of EQUIP_CATEGORIES) {
     const index = progress[`eq:${category}`] ?? 0;

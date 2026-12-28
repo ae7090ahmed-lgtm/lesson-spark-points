@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, redirect, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { ActivityShell } from "@/components/game/ActivityShell";
@@ -30,6 +30,7 @@ const WEARABLE = ["title", "frame", "skin", "theme"];
 
 function ShopPage() {
   const { home, state: first } = Route.useLoaderData();
+  const router = useRouter();
   const buy = useServerFn(buyShopItem);
   const wear = useServerFn(wearItem);
   const [state, setState] = useState<ActivityState>(first);
@@ -47,6 +48,8 @@ function ShopPage() {
       else {
         setState(res.state);
         setMessage(res.reply.text);
+        // Pages visited earlier must reload, or they would show the old background first.
+        router.clearCache();
       }
     } catch {
       setMessage("حصلت مشكلة. جرّب تاني.");
@@ -60,6 +63,7 @@ function ShopPage() {
       title="المتجر"
       points={state.points}
       streakDays={home.streakDays}
+      theme={state.equipped["theme"] ?? null}
       message={message}
     >
       <StudentCard

@@ -11,15 +11,17 @@ interface Props {
   points: number;
   streakDays: number;
   message: string;
+  /** Shop item id of the background the student wears. */
+  theme: string | null;
   children: ReactNode;
 }
 
 /** Common frame for the activity pages: top bar, back link, title and Ghayma. */
-export function ActivityShell({ title, points, streakDays, message, children }: Props) {
+export function ActivityShell({ title, points, streakDays, message, theme, children }: Props) {
   const sound = useSound();
   return (
     <div className="mx-auto min-h-screen max-w-3xl px-4 pb-16">
-      <SpaceBackground />
+      <SpaceBackground theme={theme} />
       <TopBar
         points={points}
         streakDays={streakDays}

@@ -126,6 +126,7 @@ function ContestPage() {
       title="المسابقات"
       points={state.points}
       streakDays={home.streakDays}
+      theme={home.theme}
       message={message}
     >
       {!kind && (

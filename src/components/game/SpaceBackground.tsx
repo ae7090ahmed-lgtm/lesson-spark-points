@@ -1,3 +1,5 @@
+import shop from "@/data/shop.json";
+
 // Deterministic star field (no Math.random: the server and browser must draw the same sky).
 const STARS = Array.from({ length: 70 }, (_, i) => {
   const a = (i * 9301 + 49297) % 233280;
@@ -10,9 +12,28 @@ const STARS = Array.from({ length: 70 }, (_, i) => {
   };
 });
 
-export function SpaceBackground() {
+/** Sky gradient of a bought theme, darkened so white text and the neon colors stay readable. */
+function themeGradient(themeId: string | null | undefined): string | undefined {
+  const item = shop.items.find((i) => i.id === themeId);
+  if (!item || !("from" in item) || !("to" in item)) return undefined;
+  const dim = (color: string) => `color-mix(in oklab, ${color} 50%, var(--background))`;
+  return `linear-gradient(180deg, ${dim(item.from)}, ${dim(item.to)})`;
+}
+
+interface Props {
+  /** Shop item id of the background the student wears; without it, the default space sky. */
+  theme?: string | null;
+}
+
+export function SpaceBackground({ theme }: Props) {
+  const backgroundImage = themeGradient(theme);
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-space">
+    <div
+      aria-hidden
+      data-testid="app-background"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-space"
+      style={backgroundImage ? { backgroundImage } : undefined}
+    >
       {STARS.map((s, i) => (
         <span
           key={i}

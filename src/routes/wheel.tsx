@@ -100,6 +100,7 @@ function WheelPage() {
       title="عجلة الحظ"
       points={state.points}
       streakDays={home.streakDays}
+      theme={home.theme}
       message={message}
     >
       <section

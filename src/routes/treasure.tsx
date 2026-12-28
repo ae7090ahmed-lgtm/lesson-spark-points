@@ -59,6 +59,7 @@ function TreasurePage() {
       title="كنز المعلومات"
       points={state.points}
       streakDays={home.streakDays}
+      theme={home.theme}
       message={message}
     >
       <section

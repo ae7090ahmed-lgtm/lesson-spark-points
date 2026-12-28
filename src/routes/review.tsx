@@ -71,6 +71,7 @@ function ReviewPage() {
       title="المراجعة"
       points={state.points}
       streakDays={home.streakDays}
+      theme={home.theme}
       message={message}
     >
       {mode === "menu" && (

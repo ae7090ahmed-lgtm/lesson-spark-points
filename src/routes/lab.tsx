@@ -274,6 +274,7 @@ function LabPage() {
       title="المعمل الغامض"
       points={state.points}
       streakDays={home.streakDays}
+      theme={home.theme}
       message={message}
     >
       <p className="text-sm text-muted-foreground">تجارب فاضلة النهاردة: {state.labPlaysLeft}</p>

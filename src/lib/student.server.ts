@@ -2,6 +2,7 @@ import badges from "@/data/badges.json";
 import content from "@/data/content.json";
 import settings from "@/data/settings.json";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { equippedOf } from "./activity.server";
 import { scoreLesson, type Attempt } from "./lesson-scoring";
 import { isLessonUnlocked } from "./levels";
 import { hashPin, newSalt, verifyPin } from "./pin-hash";
@@ -33,6 +34,8 @@ export interface StudentHome {
   lessonProgress: Record<string, number>;
   lessonOverrides: Record<string, string>;
   badges: string[];
+  /** Shop item id of the background the student wears. */
+  theme: string | null;
   messages: TeacherMessage[];
 }
 
@@ -168,6 +171,7 @@ export async function loadStudentHome(): Promise<StudentHome | null> {
     lessonProgress: record(s.lesson_progress, isNumber),
     lessonOverrides: record(cls?.lesson_overrides, isString),
     badges: s.badges,
+    theme: equippedOf(record(s.lesson_progress, isNumber))["theme"] ?? null,
     messages: (awards ?? []).map((a) => ({
       id: a.id,
       kind: a.kind,

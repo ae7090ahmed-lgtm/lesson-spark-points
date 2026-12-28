@@ -225,6 +225,7 @@ function PuzzlePage() {
       title="حل البازل"
       points={state.points}
       streakDays={home.streakDays}
+      theme={home.theme}
       message={message}
     >
       <p className="text-sm text-muted-foreground">
