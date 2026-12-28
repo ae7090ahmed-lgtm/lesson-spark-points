@@ -1,18 +1,20 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Award, Flame, Gift, PencilLine, Star, UserMinus } from "lucide-react";
+import { Award, Flame, Gift, KeyRound, PencilLine, Star, UserMinus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { allLessons, formatSeen, progressOf, studentStats, type StudentRow } from "@/lib/teacher-data";
 import { AwardForm } from "./AwardForm";
+import { NewPinForm } from "./NewPinForm";
 
-type View = "info" | "award" | "adjust" | "remove";
+type View = "info" | "award" | "adjust" | "pin" | "remove";
 
 const TITLES: Record<View, string> = {
   info: "ملف الطالب",
   award: "جايزة",
   adjust: "تصحيح نقاط",
+  pin: "رمز سري جديد",
   remove: "شيل من الفصل",
 };
 
@@ -161,6 +163,10 @@ export function StudentProfile({ student, onClose, onChanged }: Props) {
                 تصحيح نقاط
               </button>
             </div>
+            <button type="button" onClick={() => setView("pin")} className={`${action} w-full`}>
+              <KeyRound className="h-4 w-4" aria-hidden />
+              رمز سري جديد
+            </button>
             <button
               type="button"
               onClick={() => setView("remove")}
@@ -174,6 +180,10 @@ export function StudentProfile({ student, onClose, onChanged }: Props) {
 
         {(view === "award" || view === "adjust") && (
           <AwardForm studentIds={[student.id]} mode={view} onDone={done} onCancel={() => setView("info")} />
+        )}
+
+        {view === "pin" && (
+          <NewPinForm studentId={student.id} nickname={student.nickname} onClose={() => setView("info")} />
         )}
 
         {view === "remove" && (

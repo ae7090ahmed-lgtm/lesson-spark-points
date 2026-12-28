@@ -55,10 +55,25 @@ async function findClassId(code: string): Promise<string | null> {
 }
 
 export async function setStudentPin(studentId: string, pin: string): Promise<boolean> {
+  const { data: old, error: readError } = await supabaseAdmin
+    .from("student_credentials")
+    .select("session_version")
+    .eq("student_id", studentId)
+    .maybeSingle();
+  if (readError) {
+    console.error("Could not read student PIN", readError.message);
+    return false;
+  }
   const salt = newSalt();
   const { error } = await supabaseAdmin
     .from("student_credentials")
-    .upsert({ student_id: studentId, pin_salt: salt, pin_hash: await hashPin(pin, salt) });
+    .upsert({
+      student_id: studentId,
+      pin_salt: salt,
+      pin_hash: await hashPin(pin, salt),
+      // Signs out every device that used the old PIN.
+      session_version: (old?.session_version ?? 0) + 1,
+    });
   if (error) console.error("Could not save student PIN", error.message);
   return !error;
 }
@@ -87,7 +102,7 @@ export async function joinStudent({
     await supabaseAdmin.from("students").delete().eq("id", student.id);
     return { ok: false, error: "حصلت مشكلة. جرّب تاني." };
   }
-  await writeStudentId(student.id);
+  await writeStudentId(student.id, 1);
   return { ok: true };
 }
 
@@ -111,12 +126,12 @@ export async function loginStudent({
 
   const { data: cred } = await supabaseAdmin
     .from("student_credentials")
-    .select("pin_salt,pin_hash")
+    .select("pin_salt,pin_hash,session_version")
     .eq("student_id", student.id)
     .maybeSingle();
   if (!cred || !(await verifyPin(pin, cred.pin_salt, cred.pin_hash))) return wrong;
 
-  await writeStudentId(student.id);
+  await writeStudentId(student.id, cred.session_version);
   return { ok: true };
 }
 

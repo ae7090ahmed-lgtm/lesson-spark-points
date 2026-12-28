@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isCurrentSession, newPinProblem } from "@/lib/account-rules";
 import { hashPin, newSalt, verifyPin } from "@/lib/pin-hash";
 import { cairoToday, nextStreak } from "@/lib/streak";
 
@@ -9,6 +10,23 @@ describe("student PIN", () => {
     expect(hash).not.toContain("4821");
     expect(await verifyPin("4821", salt, hash)).toBe(true);
     expect(await verifyPin("4822", salt, hash)).toBe(false);
+  });
+});
+
+describe("new PIN from the teacher", () => {
+  it("signs out devices that used the old PIN", () => {
+    expect(isCurrentSession(1, 1)).toBe(true);
+    expect(isCurrentSession(1, 2)).toBe(false);
+    expect(isCurrentSession(2, 2)).toBe(true);
+  });
+  it("keeps older sessions signed in until the PIN changes", () => {
+    expect(isCurrentSession(undefined, 1)).toBe(true);
+    expect(isCurrentSession(undefined, 2)).toBe(false);
+  });
+  it("refuses a short PIN or one with spaces", () => {
+    expect(newPinProblem("123")).not.toBeNull();
+    expect(newPinProblem("12 34")).not.toBeNull();
+    expect(newPinProblem("4821")).toBeNull();
   });
 });
 
